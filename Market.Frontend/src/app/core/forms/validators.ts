@@ -1,4 +1,10 @@
-import { AbstractControl, FormGroupDirective, NgForm, ValidationErrors, ValidatorFn } from '@angular/forms';
+import {
+  AbstractControl,
+  FormGroupDirective,
+  NgForm,
+  ValidationErrors,
+  ValidatorFn,
+} from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
 
 /** Najmanja dužina lozinke – isto pravilo kao na backendu (registracija, nova lozinka). */
@@ -147,7 +153,9 @@ export class CrossFieldErrorStateMatcher implements ErrorStateMatcher {
 }
 
 function isEmpty(value: unknown): boolean {
-  return value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
+  return (
+    value === null || value === undefined || (typeof value === 'string' && value.trim() === '')
+  );
 }
 
 function isAbsoluteHttpUrl(text: string): boolean {
