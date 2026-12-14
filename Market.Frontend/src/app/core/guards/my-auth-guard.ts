@@ -1,6 +1,11 @@
 // src/app/core/guards/my-auth-guard.ts
 import { inject } from '@angular/core';
-import { CanActivateFn, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import {
+  CanActivateFn,
+  ActivatedRouteSnapshot,
+  Router,
+  RouterStateSnapshot,
+} from '@angular/router';
 import { AuthFacadeService } from '../services/auth/auth-facade.service';
 import { CurrentUserService } from '../services/auth/current-user.service';
 
@@ -25,7 +30,7 @@ import { CurrentUserService } from '../services/auth/current-user.service';
  */
 export const myAuthGuard: CanActivateFn = (
   route: ActivatedRouteSnapshot,
-  state: RouterStateSnapshot
+  state: RouterStateSnapshot,
 ) => {
   const auth = inject(AuthFacadeService);
   const currentUser = inject(CurrentUserService);
@@ -35,11 +40,10 @@ export const myAuthGuard: CanActivateFn = (
   const authData = (route.data['auth'] ?? {}) as MyAuthRouteData;
 
   const requireAdmin = authData.requireAdmin === true;
-  const requireManager = authData.requireManager === true;
-  const requireEmployee = authData.requireEmployee === true;
+
   // traženje bilo koje uloge podrazumijeva i prijavu
   const requireAuth =
-    authData.requireAuth === true || requireAdmin || requireManager || requireEmployee;
+    authData.requireAuth === true || requireAdmin;
 
   // Ako ne traži auth → pusti (javne rute)
   if (!requireAuth) {
@@ -53,11 +57,7 @@ export const myAuthGuard: CanActivateFn = (
   }
 
   // 2) role check – ako user nema traženu ulogu → njegova početna ruta
-  if (
-    (requireAdmin && !user.isAdmin) ||
-    (requireManager && !user.isManager) ||
-    (requireEmployee && !user.isEmployee)
-  ) {
+  if (requireAdmin && !user.isAdmin) {
     return router.createUrlTree([currentUser.getDefaultRoute()]);
   }
 
@@ -67,8 +67,6 @@ export const myAuthGuard: CanActivateFn = (
 export interface MyAuthRouteData {
   requireAuth?: boolean;
   requireAdmin?: boolean;
-  requireManager?: boolean;
-  requireEmployee?: boolean;
 }
 
 export function myAuthData(data: MyAuthRouteData): { auth: MyAuthRouteData } {

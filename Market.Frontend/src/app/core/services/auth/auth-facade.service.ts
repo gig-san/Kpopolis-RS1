@@ -52,8 +52,6 @@ export class AuthFacadeService {
   /** computed signali nad current userom */
   isAuthenticated = computed(() => !!this._currentUser());
   isAdmin = computed(() => this._currentUser()?.isAdmin ?? false);
-  isManager = computed(() => this._currentUser()?.isManager ?? false);
-  isEmployee = computed(() => this._currentUser()?.isEmployee ?? false);
 
   /** Istek access tokena (ms od epohe), iz JWT "exp" claima. */
   private accessTokenExpiresAtMs: number | null = null;
@@ -74,10 +72,10 @@ export class AuthFacadeService {
   login(payload: LoginCommand): Observable<void> {
     return this.api.login(payload).pipe(
       tap((response: LoginCommandDto) => {
-        this.storage.saveLogin(response);           // access + refresh + expiries
+        this.storage.saveLogin(response); // access + refresh + expiries
         this.decodeAndSetUser(response.accessToken); // popuni _currentUser
       }),
-      map(() => void 0)
+      map(() => void 0),
     );
   }
 
@@ -90,7 +88,7 @@ export class AuthFacadeService {
         this.storage.saveLogin(response);
         this.decodeAndSetUser(response.accessToken);
       }),
-      map(() => void 0)
+      map(() => void 0),
     );
   }
 
@@ -105,7 +103,7 @@ export class AuthFacadeService {
         this.storage.saveRefresh(response);
         this.decodeAndSetUser(response.accessToken);
       }),
-      map(() => void 0)
+      map(() => void 0),
     );
   }
 
@@ -138,9 +136,9 @@ export class AuthFacadeService {
   refresh(payload: RefreshTokenCommand): Observable<RefreshTokenCommandDto> {
     return this.api.refresh(payload).pipe(
       tap((response: RefreshTokenCommandDto) => {
-        this.storage.saveRefresh(response);           // snimi nove tokene
-        this.decodeAndSetUser(response.accessToken);  // update current usera
-      })
+        this.storage.saveRefresh(response); // snimi nove tokene
+        this.decodeAndSetUser(response.accessToken); // update current usera
+      }),
     );
   }
 
@@ -152,7 +150,7 @@ export class AuthFacadeService {
     this.clearUserState();
     const returnUrl = this.router.url;
     this.router.navigate(['/auth/login'], {
-      queryParams: isSafeReturnUrl(returnUrl) && returnUrl !== '/' ? { returnUrl } : {}
+      queryParams: isSafeReturnUrl(returnUrl) && returnUrl !== '/' ? { returnUrl } : {},
     });
   }
 
@@ -218,8 +216,7 @@ export class AuthFacadeService {
         userId: Number(payload.sub),
         email: payload.email,
         isAdmin: payload.is_admin === 'true',
-        isManager: payload.is_manager === 'true',
-        isEmployee: payload.is_employee === 'true',
+
         tokenVersion: Number(payload.ver),
       };
 
